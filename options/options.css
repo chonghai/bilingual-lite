@@ -1,0 +1,39 @@
+:root { --brand: #ea4c89; --bg: #f6f6f8; --card: #fff; --text: #1d1d22; --muted: #8a8a94; --line: #ececf0; --ctl: #f1f1f4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17171a; --card: #222226; --text: #ececf0; --muted: #8d8d97; --line: #2f2f35; --ctl: #2b2b31; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.page { max-width: 620px; margin: 0 auto; padding: 28px 18px 48px; }
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+h1 { margin: 0; font-size: 22px; }
+.saved { color: var(--brand); font-size: 13px; opacity: 0; transition: opacity .2s; }
+.saved.show { opacity: 1; }
+.card { background: var(--card); border-radius: 12px; padding: 6px 18px 10px; margin-bottom: 14px; }
+h2 { margin: 12px 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.col { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+.note { margin: 6px 0; font-size: 12px; color: var(--muted); }
+.btn {
+  border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; font: inherit;
+  background: var(--brand); color: #fff;
+}
+.btn:disabled { opacity: .6; cursor: default; }
+.probe { font-size: 12px; line-height: 1.7; color: var(--muted); word-break: break-word; }
+.probe.ok { color: #1a9c53; }
+.probe.bad { color: #d33c3c; }
+select, input[type=text], input[type=password], textarea {
+  border: 0; border-radius: 8px; background: var(--ctl); color: var(--text); font: inherit; padding: 6px 10px;
+}
+select { height: 32px; min-width: 190px; cursor: pointer; }
+input[type=text], input[type=password] { width: 300px; height: 32px; }
+textarea { width: 100%; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+input[type=range] { width: 200px; accent-color: var(--brand); }
+.switch { appearance: none; width: 38px; height: 22px; border-radius: 11px; background: #c9c9d1; position: relative; cursor: pointer; transition: background .15s; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch:checked { background: var(--brand); }
+.switch:checked::after { transform: translateX(16px); }
+.foot { font-size: 12px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 560px) { input[type=text], input[type=password] { width: 200px; } }

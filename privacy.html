@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私政策 · 双语翻译 Lite</title>
+<style>
+  :root { --fg:#1c1c1e; --muted:#6b6b70; --line:#e6e6ea; --bg:#fff; --accent:#c2410c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e9e9ec; --muted:#a0a0a8; --line:#2f2f34; --bg:#161618; --accent:#fb923c; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.75 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 19px; margin: 36px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  p, li { color: var(--fg); }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; background: rgba(127,127,127,.14); padding: 1px 5px; border-radius: 4px; }
+  a { color: var(--accent); }
+  .note { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: var(--muted); }
+  hr.sep { border: 0; border-top: 1px solid var(--line); margin: 56px 0; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>隐私政策</h1>
+<p class="meta">适用扩展：双语翻译 Lite（Firefox）· 版本 0.3.0 · 生效日期：2026 年 12 月 7 日</p>
+
+<p>这是一份说人话的隐私政策：这个扩展不收集你，只把你要翻译的那几段文字发给你自己选的翻译服务。</p>
+
+<h2>1. 一句话总结</h2>
+<ul>
+  <li>没有账号，没有统计上报，没有广告，没有开发者服务器。</li>
+  <li>唯一的对外请求，是把<strong>需要翻译的文本</strong>发给你选择的翻译服务。</li>
+  <li>设置和译文缓存只存在你自己的浏览器里。</li>
+</ul>
+
+<h2>2. 会处理哪些数据</h2>
+<h3>发送给翻译服务的内容</h3>
+<ul>
+  <li><strong>网页文本</strong>：你点了「翻译网页」、按了 Alt+A，或该站点在「总是翻译」名单里时，页面上待翻译段落的文字。</li>
+  <li><strong>字幕文本</strong>：在 YouTube 开启双语字幕时，当前视频字幕轨的句子文本。</li>
+</ul>
+<p class="note">扩展只处理正文文本。不读取你输入的表单、密码框、聊天输入框（带 <code>contenteditable</code> 或 <code>translate="no"</code> 的区域会被跳过），也不读取 Cookie 或登录凭据。</p>
+
+<h3>只存在本机的内容</h3>
+<ul>
+  <li>设置项：源语言、目标语言、翻译服务、显示模式、字幕字号/宽度/位置、站点规则；选了 OpenAI 兼容接口时还包括你填的 API 地址、Key 和模型名。</li>
+  <li>译文缓存：为了少发请求、少被限流，最近翻译过的短句会缓存在本地。</li>
+</ul>
+<p>以上内容保存在 <code>browser.storage.local</code>，不参与同步，不上传到任何服务器。清除扩展数据或卸载扩展即全部删除。</p>
+
+<h2>3. 数据发到哪里</h2>
+<p>只发给你在设置里选中的那一家，不会同时发给多家：</p>
+<ul>
+  <li><strong>Google 翻译</strong>：<code>translate-pa.googleapis.com</code>、<code>translate.googleapis.com</code>、<code>translate.google.com</code></li>
+  <li><strong>Microsoft 翻译</strong>：<code>edge.microsoft.com</code></li>
+  <li><strong>OpenAI 兼容接口</strong>：仅当你自己填写了 API 地址并选用它时，发往你填的地址</li>
+</ul>
+<p>这些请求由你的浏览器直接发出，不经过开发者。上述服务对请求的处理受它们各自的隐私政策约束（Google、Microsoft 或你自建的接口提供方）。</p>
+
+<h2>4. 不收集什么</h2>
+<ul>
+  <li>不收集浏览历史、访问过的网址清单、搜索记录。</li>
+  <li>不收集位置、设备标识、广告 ID、账号信息。</li>
+  <li>不做使用统计、崩溃上报、A/B 实验，不接入任何第三方分析 SDK。</li>
+  <li>不建立用户画像，不出售、不出租、不共享任何数据给广告商或数据经纪商。</li>
+</ul>
+
+<h2>5. 保留与删除</h2>
+<p>开发者不运营服务器，因此不存储你的任何文本，也没有副本可删。本地数据由你掌控：在 Firefox 的「设置 → 隐私与安全 → Cookie 和网站数据 → 管理数据」中删除该扩展的数据，或直接卸载扩展。</p>
+
+<h2>6. 儿童</h2>
+<p>本扩展不面向 13 岁以下儿童，也不会有意处理儿童的个人信息。</p>
+
+<h2>7. 政策变更</h2>
+<p>功能变化导致数据处理方式变化时，会更新本页并修改顶部生效日期；重大变化会在扩展更新说明中提示。</p>
+
+<h2>8. 联系方式</h2>
+<p>隐私相关问题：<a href="mailto:chonghai@gmail.com">chonghai@gmail.com</a></p>
+
+<hr class="sep">
+
+<h1 lang="en">Privacy Policy</h1>
+<p class="meta" lang="en">Add-on: Bilingual Lite (Firefox) · Version 0.3.0 · Effective: December 7, 2026</p>
+
+<div lang="en">
+<p>Short version: this add-on does not collect you. It only sends the text you ask it to translate to the translation service you picked.</p>
+
+<h2>1. Summary</h2>
+<ul>
+  <li>No account, no analytics, no ads, no developer-operated server.</li>
+  <li>The only outbound requests carry <strong>the text that needs translating</strong> to your chosen provider.</li>
+  <li>Settings and translation cache stay inside your own browser.</li>
+</ul>
+
+<h2>2. What is processed</h2>
+<h3>Sent to a translation service</h3>
+<ul>
+  <li><strong>Page text</strong> — paragraphs on the page when you click Translate, press Alt+A, or the site is on your "always translate" list.</li>
+  <li><strong>Caption text</strong> — sentences from the current video's caption track while bilingual subtitles are enabled on YouTube.</li>
+</ul>
+<p class="note">Only body text is processed. The add-on does not read form fields, password inputs, chat boxes (areas with <code>contenteditable</code> or <code>translate="no"</code> are skipped), cookies, or login credentials.</p>
+
+<h3>Stored locally only</h3>
+<ul>
+  <li>Settings: source/target language, provider, display mode, subtitle size/width/position, per-site rules; plus the API base URL, key and model you enter if you use an OpenAI-compatible endpoint.</li>
+  <li>Translation cache: recently translated short strings, kept to reduce requests and rate limiting.</li>
+</ul>
+<p>This lives in <code>browser.storage.local</code>. It is never synced or uploaded. Clearing the add-on's data or uninstalling removes it.</p>
+
+<h2>3. Where data goes</h2>
+<p>Only to the provider selected in settings, never to several at once:</p>
+<ul>
+  <li><strong>Google Translate</strong>: <code>translate-pa.googleapis.com</code>, <code>translate.googleapis.com</code>, <code>translate.google.com</code></li>
+  <li><strong>Microsoft Translator</strong>: <code>edge.microsoft.com</code></li>
+  <li><strong>OpenAI-compatible endpoint</strong>: only if you configure and select one — requests go to the URL you entered</li>
+</ul>
+<p>Requests are sent directly by your browser, not through the developer. Those providers handle the requests under their own privacy policies.</p>
+
+<h2>4. What is not collected</h2>
+<ul>
+  <li>No browsing history, visited-URL list, or search history.</li>
+  <li>No location, device identifiers, advertising IDs, or account data.</li>
+  <li>No usage statistics, crash reporting, A/B testing, or third-party analytics SDKs.</li>
+  <li>No profiling, and no selling, renting, or sharing of data with advertisers or data brokers.</li>
+</ul>
+
+<h2>5. Retention and deletion</h2>
+<p>The developer runs no server, so no text is stored and no copy exists to delete. Local data is under your control: remove the add-on's data in Firefox Settings → Privacy &amp; Security → Cookies and Site Data → Manage Data, or uninstall the add-on.</p>
+
+<h2>6. Children</h2>
+<p>This add-on is not directed to children under 13 and does not knowingly process their personal information.</p>
+
+<h2>7. Changes</h2>
+<p>If data handling changes, this page and its effective date will be updated; significant changes will be noted in the add-on's release notes.</p>
+
+<h2>8. Contact</h2>
+<p>Privacy questions: <a href="mailto:chonghai@gmail.com">chonghai@gmail.com</a></p>
+</div>
+
+<footer>© 2026 chonghai · Bilingual Lite</footer>
+</main>
+</body>
+</html>

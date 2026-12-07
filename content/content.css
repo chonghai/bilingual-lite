@@ -1,0 +1,24 @@
+/* 译文节点：继承原文字体/颜色，换行显示在原文下方 */
+.bt-trans {
+  display: block !important;
+  margin: 0.3em 0 0;
+  white-space: normal;
+  text-indent: 0;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* 仅译文：把原文折叠掉，只留译文。
+   - 普通段落：宿主元素本身带 data-bt-unit，直接压成 0 号字（不动 DOM，框架重渲染也不炸）
+   - flex/grid 段落：译文是宿主的兄弟节点，宿主整体 display:none
+   - 行内片段（没有独立块级元素可标记）：JS 会把那串节点收进 .bt-orig 壳里，这里把壳藏掉
+   译文字号由 JS 直接写在 .bt-trans 的行内样式上，所以不受上面这些影响 */
+html.bt-only [data-bt-unit]:not([data-bt-after]) { font-size: 0 !important; line-height: 0 !important; }
+html.bt-only [data-bt-unit]:not([data-bt-after]) > .bt-trans { margin-top: 0; }
+html.bt-only [data-bt-unit][data-bt-after] { display: none !important; }
+html.bt-only .bt-orig { display: none !important; }
+
+/* 仅原文：译文节点保留在 DOM 里（切回双语/仅译文立刻显示，不用重新翻译），只是不显示。
+   用 !important 盖住 .bt-trans 自己的 display:block */
+html.bt-original .bt-trans { display: none !important; }
+html.bt-original [data-bt-unit] > .bt-trans { margin-top: 0; }

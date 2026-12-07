@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>双语翻译 Lite 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>双语翻译 Lite</h1>
+      <span id="saved" class="saved">已保存</span>
+    </header>
+
+    <section class="card">
+      <h2>翻译服务</h2>
+      <label class="row"><span>默认服务</span><select id="engine"></select></label>
+      <div class="row"><span>连接检测</span><button id="probe" type="button" class="btn">检测各服务</button></div>
+      <p class="note" id="probeOut">Google 与 Microsoft 无需密钥。字幕翻译对质量更敏感，可改用下方的 OpenAI 兼容接口。</p>
+      <label class="row"><span>API 地址</span><input id="oaBase" type="text" placeholder="https://api.openai.com/v1"></label>
+      <label class="row"><span>API Key</span><input id="oaKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+      <label class="row"><span>模型</span><input id="oaModel" type="text" placeholder="gpt-4o-mini"></label>
+    </section>
+
+    <section class="card">
+      <h2>翻译语言</h2>
+      <label class="row"><span>原文语言</span><select id="sourceLang"></select></label>
+      <label class="row"><span>目标语言</span><select id="targetLang"></select></label>
+    </section>
+
+    <section class="card">
+      <h2>显示</h2>
+      <label class="row"><span>显示模式</span><select id="displayMode"><option value="dual">双语对照</option><option value="translation">仅译文</option><option value="original">仅原文</option></select></label>
+      <p class="note">对网页和 YouTube 字幕同时生效：选「仅译文」时网页隐藏原文、字幕只留译文；选「仅原文」时译文只是不显示（仍会缓存，切回来立刻生效，不用重新翻译）。</p>
+    </section>
+
+    <section class="card">
+      <h2>网站规则</h2>
+      <label class="col"><span>总是翻译这些网站（每行一个域名）</span><textarea id="autoSites" rows="4" placeholder="example.com"></textarea></label>
+      <label class="col"><span>永不自动翻译这些网站</span><textarea id="neverSites" rows="3" placeholder="example.org"></textarea></label>
+    </section>
+
+    <section class="card">
+      <h2>YouTube 字幕</h2>
+      <label class="row"><span>开启双语字幕</span><input type="checkbox" id="ytEnabled" class="switch"></label>
+      <label class="row"><span>字幕顺序</span><select id="ytOrder"><option value="original-first">原文在上</option><option value="translation-first">译文在上</option></select></label>
+      <label class="row"><span>字号 <b id="ytScaleVal"></b></span><input type="range" id="ytScale" min="60" max="180" step="5"></label>
+      <label class="row"><span>字幕宽度 <b id="ytWidthVal"></b></span><input type="range" id="ytWidth" min="20" max="100" step="2"></label>
+      <label class="row"><span>距底部 <b id="ytBottomVal"></b></span><input type="range" id="ytBottom" min="0" max="300" step="2"></label>
+      <p class="note">宽度按视频画面宽度的百分比算（100% = 画面全宽，有黑边时按画面算）；距底部是 px，指控制栏隐藏时的距离，控制栏出现时会自动上移 44px 让开按钮。</p>
+      <p class="note">拖动即为最终效果，无需重启。播放器里按 <b>D</b> 键开关双语字幕：开启时盖住原生字幕，关闭后原生字幕仍由 YouTube 的 <b>C</b> 键控制。</p>
+    </section>
+
+    <p class="foot">快捷键可在 Firefox 的「附加组件 → 管理扩展快捷键」中修改（默认 Alt + A）。</p>
+  </div>
+  <script src="../lib/shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

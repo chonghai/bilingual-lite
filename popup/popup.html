@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="../icons/icon.svg" width="22" height="22" alt=""><span>双语翻译 Lite</span></div>
+    <button id="openOptions" class="icon-btn" title="设置" aria-label="设置">⚙</button>
+  </header>
+
+  <main>
+    <button id="main" class="primary">翻译网页</button>
+    <p id="hint" class="hint">快捷键 Alt + A</p>
+
+    <section class="card">
+      <label class="row"><span>目标语言</span><select id="targetLang"></select></label>
+      <label class="row"><span>翻译服务</span><select id="engine"></select></label>
+      <div class="row"><span>显示模式</span>
+        <div class="seg" id="displayMode"><button data-v="dual">双语对照</button><button data-v="translation">仅译文</button><button data-v="original">仅原文</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="row"><span class="stack">总是翻译此网站<small id="host"></small></span><input type="checkbox" id="auto" class="switch"></label>
+    </section>
+
+    <section class="card">
+      <div class="card-title">YouTube 视频字幕</div>
+      <label class="row"><span class="stack">双语字幕<small>D 键开关 · C 键归原生字幕</small></span><input type="checkbox" id="ytEnabled" class="switch"></label>
+      <div class="row"><span>字幕顺序</span>
+        <div class="seg" id="ytOrder"><button data-v="original-first">原文在上</button><button data-v="translation-first">译文在上</button></div>
+      </div>
+      <p id="ytStatus" class="hint"></p>
+    </section>
+  </main>
+
+  <script src="../lib/shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

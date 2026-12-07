@@ -1,0 +1,52 @@
+/* 整块共用一个背景：原文与译文在同一张底板里，而不是各带一块 */
+#bt-sub {
+  /* 居中不用 left:50% + translateX(-50%)：播放器的祖先可能带 transform（剧场模式/迷你播放器动画），
+     那样 getBoundingClientRect 是变换后的坐标、而 left 是变换前的局部坐标，两者一混就会偏。
+     改成左右都贴 0 + margin:auto，纯 CSS 在同一坐标系里居中，和变换无关 */
+  position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 72px;
+  /* width:max-content：绝对定位下宽度由内容撑开、再由 max-width 封顶。
+     不写宽度的话浏览器按"可用宽度" shrink-to-fit，max-width 再大也只能到一半 */
+  width: max-content;
+  max-width: 82%; box-sizing: border-box; display: none; flex-direction: column; align-items: center; gap: 2px;
+  text-align: center; pointer-events: none; z-index: 100;
+  background: rgba(8, 8, 8, 0.78); color: #fff; padding: 3px 10px; border-radius: 4px;
+}
+#bt-sub.show { display: flex; }
+.html5-video-player.ytp-autohide #bt-sub { bottom: 28px; }
+.html5-video-player.ad-showing #bt-sub { display: none !important; }
+#bt-sub .bt-line {
+  background: none; padding: 0; border-radius: 0; max-width: 100%;
+  line-height: 1.36; white-space: pre-wrap;
+  font-family: "YouTube Noto", Roboto, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+#bt-sub .bt-line:empty { display: none; }
+#bt-sub .bt-o { color: #e6e6e6; font-size: 0.9em; }
+
+/* 双语层真正显示时才隐藏 YouTube 原生字幕（间隙/未就绪时仍显示原生） */
+html.bt-yt-live .ytp-caption-window-container { visibility: hidden !important; }
+
+/* 播放器按钮：盒子尺寸与 YouTube 自带按钮一致（具体像素由 JS 实测后覆盖） */
+.ytp-right-controls button.bt-yt-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; width: 48px; height: 100%;
+  padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: transparent; color: #fff; opacity: 0.9;
+  cursor: pointer; line-height: 0; vertical-align: top;
+  -webkit-appearance: none; appearance: none;
+}
+.ytp-right-controls button.bt-yt-btn:hover { opacity: 1; }
+.ytp-right-controls button.bt-yt-btn svg { width: 36px; height: 36px; display: block; flex: none; }
+
+/* 关闭：白色描边；打开：填充白色 + 深色字幕线（与 YouTube 自带 CC 图标的开/关状态一致） */
+.bt-yt-btn .bt-frame { fill: none; stroke: #fff; stroke-width: 2; }
+.bt-yt-btn .bt-lines { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.bt-yt-btn.on .bt-frame { fill: #fff; stroke: #fff; }
+.bt-yt-btn.on .bt-lines { stroke: #0f0f0f; }
+
+#bt-yt-toast {
+  /* 同样不用 left:50% + translateX(-50%)：父级带 transform 时坐标会差一半 */
+  position: absolute; top: 14px; left: 0; right: 0; margin: 0 auto; width: max-content; z-index: 70;
+  background: rgba(20, 20, 20, 0.9); color: #fff; font-size: 14px; padding: 7px 14px; border-radius: 8px;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+#bt-yt-toast.show { opacity: 1; }
