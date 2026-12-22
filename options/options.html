@@ -16,10 +16,12 @@
       <h2>翻译服务</h2>
       <label class="row"><span>默认服务</span><select id="engine"></select></label>
       <div class="row"><span>连接检测</span><button id="probe" type="button" class="btn">检测各服务</button></div>
-      <p class="note" id="probeOut">Google 与 Microsoft 无需密钥。字幕翻译对质量更敏感，可改用下方的 OpenAI 兼容接口。</p>
-      <label class="row"><span>API 地址</span><input id="oaBase" type="text" placeholder="https://api.openai.com/v1"></label>
-      <label class="row"><span>API Key</span><input id="oaKey" type="password" placeholder="sk-…" autocomplete="off"></label>
-      <label class="row"><span>模型</span><input id="oaModel" type="text" placeholder="gpt-4o-mini"></label>
+      <p class="note" id="probeOut">Google 与 Microsoft 无需密钥。字幕翻译对质量更敏感，可填下面的自定义 AI 接口。</p>
+
+      <label class="row"><span>API 地址</span><input id="cuBase" type="text" placeholder="" autocomplete="off"></label>
+      <label class="row"><span>API Key</span><input id="cuKey" type="password" placeholder="" autocomplete="off"></label>
+      <label class="row"><span>模型名</span><input id="cuModel" type="text" placeholder="" autocomplete="off"></label>
+      <p class="note">API 地址填完整接口地址（如 https://api.example.com/v1/chat/completions），不会自动拼接路径。</p>
     </section>
 
     <section class="card">
@@ -38,6 +40,7 @@
       <h2>网站规则</h2>
       <label class="col"><span>总是翻译这些网站（每行一个域名）</span><textarea id="autoSites" rows="4" placeholder="example.com"></textarea></label>
       <label class="col"><span>永不自动翻译这些网站</span><textarea id="neverSites" rows="3" placeholder="example.org"></textarea></label>
+      <p class="note">填域名即可（example.com 会连带 www.example.com 等子域）；粘贴带 https:// 或 www 的地址会自动归一。同一域名只会在一个列表里，保存时会从另一个列表移除。改完立即对已打开的页面生效，不用刷新。</p>
     </section>
 
     <section class="card">

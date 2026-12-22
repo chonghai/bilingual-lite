@@ -54,7 +54,7 @@
 
 <h3>只存在本机的内容</h3>
 <ul>
-  <li>设置项：源语言、目标语言、翻译服务、显示模式、字幕字号/宽度/位置、站点规则；选了 OpenAI 兼容接口时还包括你填的 API 地址、Key 和模型名。</li>
+  <li>设置项：源语言、目标语言、翻译服务、显示模式、字幕字号/宽度/位置、站点规则；填了自定义 AI 接口时还包括你填的 API 地址、API Key、模型名。</li>
   <li>译文缓存：为了少发请求、少被限流，最近翻译过的短句会缓存在本地。</li>
 </ul>
 <p>以上内容保存在 <code>browser.storage.local</code>，不参与同步，不上传到任何服务器。清除扩展数据或卸载扩展即全部删除。</p>
@@ -64,7 +64,7 @@
 <ul>
   <li><strong>Google 翻译</strong>：<code>translate-pa.googleapis.com</code>、<code>translate.googleapis.com</code>、<code>translate.google.com</code></li>
   <li><strong>Microsoft 翻译</strong>：<code>edge.microsoft.com</code></li>
-  <li><strong>OpenAI 兼容接口</strong>：仅当你自己填写了 API 地址并选用它时，发往你填的地址</li>
+  <li><strong>自定义 AI 接口</strong>：仅当你自己填写了 API 地址并选用它时，发往你填的地址（OpenAI 兼容协议）</li>
 </ul>
 <p>这些请求由你的浏览器直接发出，不经过开发者。上述服务对请求的处理受它们各自的隐私政策约束（Google、Microsoft 或你自建的接口提供方）。</p>
 
@@ -113,7 +113,7 @@
 
 <h3>Stored locally only</h3>
 <ul>
-  <li>Settings: source/target language, provider, display mode, subtitle size/width/position, per-site rules; plus the API base URL, key and model you enter if you use an OpenAI-compatible endpoint.</li>
+  <li>Settings: source/target language, provider, display mode, subtitle size/width/position, per-site rules; plus the API URL, key and model you enter for a custom AI endpoint.</li>
   <li>Translation cache: recently translated short strings, kept to reduce requests and rate limiting.</li>
 </ul>
 <p>This lives in <code>browser.storage.local</code>. It is never synced or uploaded. Clearing the add-on's data or uninstalling removes it.</p>
@@ -123,7 +123,7 @@
 <ul>
   <li><strong>Google Translate</strong>: <code>translate-pa.googleapis.com</code>, <code>translate.googleapis.com</code>, <code>translate.google.com</code></li>
   <li><strong>Microsoft Translator</strong>: <code>edge.microsoft.com</code></li>
-  <li><strong>OpenAI-compatible endpoint</strong>: only if you configure and select one — requests go to the URL you entered</li>
+  <li><strong>Custom AI endpoint</strong>: only if you configure and select one — requests go to the URL you entered (OpenAI-compatible)</li>
 </ul>
 <p>Requests are sent directly by your browser, not through the developer. Those providers handle the requests under their own privacy policies.</p>
 

@@ -406,15 +406,24 @@
     settings = await BT.get();
     applyClasses();
     const changed = old.targetLang !== settings.targetLang || old.sourceLang !== settings.sourceLang ||
-      old.engine !== settings.engine || JSON.stringify(old.openai) !== JSON.stringify(settings.openai);
+      old.engine !== settings.engine ||
+      JSON.stringify(old.custom) !== JSON.stringify(settings.custom);
     if (active && changed) { disable(); enable(); }
+
+    // 站点规则改了要立刻生效，而不是等用户刷新：
+    // 只在本站的有效规则真的变了时才动手——否则改别的站点或调字号，
+    // 会把用户手动关掉的页面又打开
+    const h = location.hostname;
+    const before = BT.siteRule(old, h), after = BT.siteRule(settings, h);
+    if (after === before) return;
+    if (after === 'auto' && !active) enable();
+    else if (after === 'never' && active) disable();
   });
 
   (async () => {
     settings = await BT.get();
     ready = true;
-    const h = location.hostname;
-    if (BT.matchSite(settings.autoSites, h) && !BT.matchSite(settings.neverSites, h)) enable();
+    if (BT.siteRule(settings, location.hostname) === 'auto') enable();
     pendingCalls.splice(0).forEach(fn => fn());
   })();
 })();

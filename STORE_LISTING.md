@@ -9,10 +9,10 @@
 | Name（中文） | 双语翻译 Lite |
 | Name（en-US） | Bilingual Lite |
 | Add-on URL | `bilingual-lite`（建议；被占用就换 `bilingual-lite-firefox`） |
-| Summary（中文，≤250） | 一键把网页变成原文 + 译文对照，YouTube 视频也能显示双语字幕。支持 Google / Microsoft 免费翻译，也可填入自己的 OpenAI 兼容接口。三种显示模式随时切换：双语对照、仅译文、仅原文。 |
-| Summary（en-US，≤250） | Turn any page into a bilingual read, and get dual-language subtitles on YouTube. Uses Google / Microsoft free translation or your own OpenAI-compatible API. Three display modes: side by side, translation only, original only. |
+| Summary（中文，≤250） | 一键把网页变成原文 + 译文对照，YouTube 视频也能显示双语字幕。支持 Google / Microsoft 免费翻译，也可填入自己的 AI 接口（API 地址 / Key / 模型名）。三种显示模式随时切换：双语对照、仅译文、仅原文。 |
+| Summary（en-US，≤250） | Turn any page into a bilingual read, and get dual-language subtitles on YouTube. Uses Google / Microsoft free translation or your own AI endpoint (API URL, key, model). Three display modes: side by side, translation only, original only. |
 | Experimental | **不勾选**（功能已稳定，勾选会降低商店曝光） |
-| 付费 / 非免费服务 | **不需要**（免费使用；OpenAI 接口是可选的自带 Key，不是购买本扩展） |
+| 付费 / 非免费服务 | **不需要**（免费使用；自定义 AI 接口是可选的自带 Key，不是购买本扩展） |
 | 分类（Firefox） | Language Support（语言支持）+ Productivity（效率） |
 | 分类（Android） | **留空**。YouTube 字幕依赖桌面播放器 DOM，未在 Firefox for Android 验证；乱选分类会带来差评 |
 | 支持邮箱 | [chonghai@gmail.com]（与 manifest 里的 gecko id 一致，确认可收信） |
@@ -37,8 +37,8 @@
 • 快捷键 D 开关双语字幕；网页翻译是 Alt+A（可在 Firefox 扩展快捷键里改）。
 
 【翻译服务】
-• 默认 Google / Microsoft，免密钥、开箱可用。
-• 也可填入任意 OpenAI 兼容接口（自带 Key 与模型名），字幕译文质量更好。
+• Google / Microsoft 免密钥开箱可用。
+• 也可接「自定义AI接口」：填完整接口地址（含 /chat/completions）、API Key、模型名（OpenAI 兼容协议，DeepSeek 等均可），字幕译文质量更好。
 • 设置页有"检测各服务"，一眼看出当前网络下哪家能通。
 
 【不做的事】
@@ -66,8 +66,8 @@ YOUTUBE SUBTITLES
 • Press D to toggle bilingual subtitles. Alt+A for page translation (remappable in Firefox's extension shortcuts).
 
 TRANSLATION SERVICES
-• Google and Microsoft work out of the box, no API key.
-• Or plug in any OpenAI-compatible endpoint with your own key and model.
+• Google and Microsoft work out of the box with no key.
+• Or connect a custom AI endpoint: API URL, API key and model name (OpenAI-compatible, e.g. DeepSeek).
 • A built-in "test services" button shows which provider is reachable on your network.
 
 WHAT IT DOESN'T DO
@@ -90,7 +90,7 @@ Permissions
 - YouTube-only scripts (`content/youtube.js`, `content/page-hook.js`): read the player's caption track list and download the caption file in order to translate it. `page-hook.js` runs in the MAIN world because it needs the page's `movie_player` object; it contains no remote code.
 
 Network requests
-- Page/subtitle text is sent only to the translation provider the user selected: Google (`translate-pa.googleapis.com`, `translate.googleapis.com`, `translate.google.com`), Microsoft (`edge.microsoft.com`), or the user's own OpenAI-compatible endpoint.
+- Page/subtitle text is sent only to the translation provider the user selected: Google (`translate-pa.googleapis.com`, `translate.googleapis.com`, `translate.google.com`), Microsoft (`edge.microsoft.com`), or the custom AI endpoint URL the user enters.
 - These are the same public web endpoints used by browser built-in translation; no credentials or accounts are required and no Mozilla data is involved. There is no backend server operated by the developer.
 - No analytics, no telemetry, no ads, no remotely hosted code. All JavaScript is bundled in the package.
 

@@ -722,11 +722,11 @@
     try {
       const next = await BT.get();
       if (!next) return;
-      const oldEngine = settings.engine, oldTgt = settings.targetLang, oldOa = JSON.stringify(settings.openai);
+      const oldEngine = settings.engine, oldTgt = settings.targetLang, oldOa = JSON.stringify(settings.custom);
       settings = next;
       if (settings.yt.enabled !== enabled) setEnabled(settings.yt.enabled, false);
       const changed = oldEngine !== settings.engine || oldTgt !== settings.targetLang ||
-        oldOa !== JSON.stringify(settings.openai);
+        oldOa !== JSON.stringify(settings.custom);
       if (changed && job) startJob({ key: job.key, lang: job.lang, cues: job.cues });
       lastKey = '';
       render();

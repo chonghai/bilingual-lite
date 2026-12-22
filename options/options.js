@@ -16,7 +16,7 @@
       if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
     };
     set($('engine'), s.engine);
-    set($('oaBase'), s.openai.baseUrl); set($('oaKey'), s.openai.apiKey); set($('oaModel'), s.openai.model);
+    set($('cuBase'), s.custom.baseUrl); set($('cuKey'), s.custom.apiKey); set($('cuModel'), s.custom.model);
     set($('sourceLang'), s.sourceLang); set($('targetLang'), s.targetLang);
     set($('displayMode'), s.displayMode);
     set($('autoSites'), s.autoSites.join('\n')); set($('neverSites'), s.neverSites.join('\n'));
@@ -32,19 +32,34 @@
   const save = async patch => { s = await BT.save(patch); flash(); };
 
   $('engine').onchange = e => save({ engine: e.target.value });
-  $('oaBase').onchange = e => {
-    let v = e.target.value.trim().replace(/\/+$/, '');
-    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;      // 只写域名时自动补协议
+  $('cuBase').onchange = e => {
+    // 完整接口地址：只补协议，不改路径、不剥尾斜杠、不拼 /chat/completions
+    let v = e.target.value.trim();
+    if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
     e.target.value = v;
-    save({ openai: { baseUrl: v } });
+    save({ custom: { baseUrl: v } });
   };
-  $('oaKey').onchange = e => save({ openai: { apiKey: e.target.value.trim() } });
-  $('oaModel').onchange = e => save({ openai: { model: e.target.value.trim() } });
+  $('cuKey').onchange = e => save({ custom: { apiKey: e.target.value.trim() } });
+  $('cuModel').onchange = e => save({ custom: { model: e.target.value.trim() } });
   $('sourceLang').onchange = e => save({ sourceLang: e.target.value });
   $('targetLang').onchange = e => save({ targetLang: e.target.value });
   $('displayMode').onchange = e => save({ displayMode: e.target.value });
-  $('autoSites').onchange = e => save({ autoSites: lines(e.target.value) });
-  $('neverSites').onchange = e => save({ neverSites: lines(e.target.value) });
+  // 两个列表互斥：保存一边时把同域名从另一边删掉，否则"永不"会悄悄压住"总是"
+  const uniq = list => [...new Set(list)];
+  $('autoSites').onchange = e => {
+    const auto = uniq(lines(e.target.value));
+    const never = s.neverSites.filter(d => !auto.includes(BT.cleanDomain(d)));
+    e.target.value = auto.join('\n');
+    if (document.activeElement !== $('neverSites')) $('neverSites').value = never.join('\n');
+    save({ autoSites: auto, neverSites: never });
+  };
+  $('neverSites').onchange = e => {
+    const never = uniq(lines(e.target.value));
+    const auto = s.autoSites.filter(d => !never.includes(BT.cleanDomain(d)));
+    e.target.value = never.join('\n');
+    if (document.activeElement !== $('autoSites')) $('autoSites').value = auto.join('\n');
+    save({ autoSites: auto, neverSites: never });
+  };
   $('ytEnabled').onchange = e => save({ yt: { enabled: e.target.checked } });
   $('ytOrder').onchange = e => save({ yt: { order: e.target.value } });
   // 滑块：拖动时立即预览（防抖写入），松手再落一次盘
@@ -68,7 +83,7 @@
   });
 
   // 逐个真实请求一次，直接告诉用户哪家在本机网络下能用
-  const NAME = { google: 'Google', microsoft: 'Microsoft', openai: 'OpenAI 兼容接口' };
+  const NAME = { google: 'Google', microsoft: 'Microsoft', custom: '自定义AI接口' };
   $('probe').onclick = async () => {
     const out = $('probeOut');
     $('probe').disabled = true;

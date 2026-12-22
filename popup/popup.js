@@ -44,10 +44,42 @@
     return send({ type: 'getState' });
   }
 
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // 内容脚本要等 document_idle 才注入：页面还在加载时弹窗开太早会问不到状态，
+  // 直接判"不支持翻译"就成了假报错。先等页面加载完，再按需注入一次。
+  async function readyState(id) {
+    let st = await send({ type: 'getState' });
+    if (st) return st;
+    for (let i = 0; i < 25; i++) {
+      let tab = null;
+      try { tab = await browser.tabs.get(id); } catch (_) { return null; }
+      const status = tab && tab.status;
+      if (!status) return null;                    // 拿不到状态：多半是受限页面
+      if (status === 'loading') { await sleep(200); continue; }   // 还在加载：等它到 interactive/complete
+      st = await send({ type: 'getState' });       // 内容脚本可能已经自然加载好了
+      if (st) return st;
+      st = await inject(id);
+      if (st) return st;
+      if (status === 'complete') return null;      // 加载完还注入不进去：受限页面（about:、扩展商店等）
+      await sleep(200);
+    }
+    return null;
+  }
+
   // 主按钮：翻译 / 显示原文
   const main = $('main');
-  let state = await send({ type: 'getState' });
-  if (!state && tabId != null) state = await inject(tabId);
+  main.disabled = true;
+  $('hint').textContent = '正在连接页面…';
+  let state = tabId == null ? null : await readyState(tabId);
+
+  // 弹窗可能在导航途中打开：等页面就绪后重新取一次地址，避免拿 about:newtab 的 host 去判断站点规则
+  if (state && tabId != null) {
+    try {
+      const t = await browser.tabs.get(tabId);
+      if (t && t.url) host = new URL(t.url).hostname;
+    } catch (_) {}
+  }
 
   const paintMain = () => {
     main.classList.toggle('on', !!(state && state.active));
@@ -61,15 +93,26 @@
     $('auto').disabled = true;
     $('host').textContent = '';
   } else {
+    main.disabled = false;
+    $('hint').textContent = '快捷键 Alt + A';
     paintMain();
-    $('host').textContent = host;
-    $('auto').checked = BT.matchSite(s.autoSites, host);
+    // 规则按"后缀"匹配：example.com 也覆盖 www.example.com，所以这里用同一套判断
+    const site = BT.cleanDomain(host);
+    const mine = d => { const n = BT.cleanDomain(d); return !!n && (site === n || site.endsWith('.' + n)); };
+    const rule = BT.siteRule(s, host);
+    $('host').textContent = rule === 'never' ? host + '（永不自动翻译）' : host;
+    $('auto').checked = rule === 'auto';
     main.onclick = async () => { state = await send({ type: 'toggle' }); paintMain(); window.close(); };
     $('auto').onchange = async e => {
-      const list = s.autoSites.filter(d => BT.cleanDomain(d) !== BT.cleanDomain(host));
-      if (e.target.checked && BT.cleanDomain(host)) list.push(BT.cleanDomain(host));
-      await save({ autoSites: list });
-      if (e.target.checked && !state.active) { state = await send({ type: 'setActive', value: true }); paintMain(); }
+      const on = e.target.checked;
+      const auto = s.autoSites.filter(d => !mine(d));
+      const never = s.neverSites.filter(d => !mine(d));      // 勾上"总是"就把同域名的"永不"清掉，避免两条规则互相压制
+      if (on && site) auto.push(site);
+      await save({ autoSites: auto, neverSites: never });
+      // 勾选立刻开始翻译；取消则把当前页的译文停掉，别让开关和页面状态对不上
+      if (on && !state.active) { state = await send({ type: 'setActive', value: true }); paintMain(); }
+      if (!on && state.active) { state = await send({ type: 'setActive', value: false }); paintMain(); }
+      $('host').textContent = host;
     };
   }
 
