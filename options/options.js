@@ -91,7 +91,7 @@
     try {
       const r = await browser.runtime.sendMessage({ type: 'probe' });
       if (!r || !r.ok) { out.textContent = '检测失败：' + ((r && r.error) || '后台无响应'); return; }
-      out.innerHTML = '';
+      out.textContent = '';
       const VIA = { html: '批量通道', gtx: '备用通道 gtx' };
       r.items.forEach(it => {
         const line = document.createElement('div');

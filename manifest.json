@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "双语翻译 Lite",
-  "version": "0.3.5",
+  "version": "0.3.24",
   "description": "网页双语对照翻译 + YouTube 双语字幕",
   "browser_specific_settings": {
     "gecko": {
@@ -29,6 +29,7 @@
   "background": {
     "scripts": [
       "lib/shared.js",
+      "lib/inject.js",
       "lib/engines.js",
       "background.js"
     ]
@@ -62,21 +63,7 @@
       "css": [
         "content/content.css"
       ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "*://www.youtube.com/*",
-        "*://m.youtube.com/*"
-      ],
-      "js": [
-        "lib/shared.js",
-        "content/youtube.js"
-      ],
-      "css": [
-        "content/youtube.css"
-      ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     },
     {
       "matches": [
@@ -88,6 +75,21 @@
       ],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "lib/shared.js",
+        "content/keys.js",
+        "content/youtube.js"
+      ],
+      "css": [
+        "content/youtube.css"
+      ],
+      "run_at": "document_start"
     }
   ]
 }

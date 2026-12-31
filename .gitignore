@@ -1,0 +1,47 @@
+# ===== 构建 / 打包产物 =====
+# web-ext build / sign 生成的扩展 zip 安装包
+web-ext-artifacts/
+*.xpi
+*.crx
+
+# ===== 项目内部工作数据 =====
+# AI 协作记忆与日志（本地工作记录，不属于扩展源码）
+.workbuddy/
+
+# 本地代码审查笔记 / 临时文档
+review.txt
+
+# ===== 依赖 / 包管理 =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== 本地环境与密钥 =====
+.env
+.env.*
+*.pem
+
+# ===== 浏览器自动化测试残留 =====
+geckodriver.log
+geckodriver-*.log
+.firefox-profile/
+selenium-debug.log
+
+# ===== 编辑器 / 操作系统生成文件 =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# ===== 其它临时文件 =====
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej

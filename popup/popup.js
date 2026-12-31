@@ -34,34 +34,54 @@
   $('ytEnabled').onchange = e => save({ yt: { enabled: e.target.checked } });
   $('openOptions').onclick = () => { browser.runtime.openOptionsPage(); window.close(); };
 
-  // 插件安装/更新后，已经打开的标签页里没有内容脚本：这里按需注入一次
+  // 注入/版本/脚本清单统一由 BTInject 维护（与 background 共用，避免两处清单漂移）
+  const MY_VER = BTInject.VER;
+  if ($('ver')) $('ver').textContent = MY_VER;
+  const stampStale = st => (st && st.ver !== MY_VER ? Object.assign({}, st, { stale: true }) : st);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const liveUrl = async id => {
+    try { const t = await browser.tabs.get(id); return (t && t.url) || ''; } catch (_) { return ''; }
+  };
+
+  // 插件安装/更新后，已经打开的标签页里没有内容脚本：这里按需补齐当前版本（缺哪个补哪个）
   async function inject(tabId) {
     if (!browser.scripting || !browser.scripting.executeScript) return null;
-    try { await browser.scripting.insertCSS({ target: { tabId }, files: ['content/content.css'] }); } catch (_) {}
-    try {
-      await browser.scripting.executeScript({ target: { tabId }, files: ['lib/shared.js', 'content/translate.js'] });
-    } catch (_) { return null; }
+    const url = await liveUrl(tabId);
+    await BTInject.ensure(tabId, url);
     return send({ type: 'getState' });
   }
 
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-  // 内容脚本要等 document_idle 才注入：页面还在加载时弹窗开太早会问不到状态，
+  // 内容脚本虽然已在 document_start 注入，但扩展刚更新后的旧标签页里可能没有：
   // 直接判"不支持翻译"就成了假报错。先等页面加载完，再按需注入一次。
   async function readyState(id) {
     let st = await send({ type: 'getState' });
-    if (st) return st;
-    for (let i = 0; i < 25; i++) {
+    if (st && st.ver === MY_VER) {
+      // translate 正常时也顺手确认 YouTube 三件套版本（缺了/旧了现场补，不等刷新）
+      const url = await liveUrl(id);
+      if (BTInject.isYoutubeUrl(url)) {
+        try { await BTInject.ensure(id, url, { translate: false }); } catch (_) {}
+      }
+      return st;
+    }
+    // 页面里跑的是旧版脚本（扩展重载/更新后旧标签页很常见）：注入当前版本替换它。
+    // 当前版本的脚本会同步销毁旧实例；极老版本（没有销毁接口）才会残留，标记 stale 提示刷新
+    if (st) return stampStale(await inject(id) || st);
+    for (let i = 0; i < 30; i++) {
       let tab = null;
       try { tab = await browser.tabs.get(id); } catch (_) { return null; }
       const status = tab && tab.status;
       if (!status) return null;                    // 拿不到状态：多半是受限页面
-      if (status === 'loading') { await sleep(200); continue; }   // 还在加载：等它到 interactive/complete
-      st = await send({ type: 'getState' });       // 内容脚本可能已经自然加载好了
-      if (st) return st;
-      st = await inject(id);
-      if (st) return st;
-      if (status === 'complete') return null;      // 加载完还注入不进去：受限页面（about:、扩展商店等）
+      // 内容脚本在 document_start 注入：loading 阶段其实就可能已经能响应了，先多问几次，
+      // 别只盯着 status 等——页面加载慢（YouTube 常见）时干等会超时误判"不支持"
+      st = await send({ type: 'getState' });
+      if (st && st.ver === MY_VER) return st;
+      if (status !== 'loading') {
+        const got = await inject(id);              // 已可注入（interactive/complete）：补注入一次
+        if (got && got.ver === MY_VER) return got;
+        if (got) return stampStale(got);
+        if (st) return stampStale(st);
+        if (status === 'complete') return null;    // 加载完还注入不进去：受限页面（about:、扩展商店等）
+      }
       await sleep(200);
     }
     return null;
@@ -94,7 +114,7 @@
     $('host').textContent = '';
   } else {
     main.disabled = false;
-    $('hint').textContent = '快捷键 Alt + A';
+    $('hint').textContent = state.stale ? '检测到旧版页面脚本，请刷新页面（Ctrl+R）' : '快捷键 Alt + A';
     paintMain();
     // 规则按"后缀"匹配：example.com 也覆盖 www.example.com，所以这里用同一套判断
     const site = BT.cleanDomain(host);
@@ -118,16 +138,34 @@
 
   // YouTube 页面上顺带显示字幕抓取状态，便于判断卡在哪一步
   if (/^(www|m)\.youtube\.com$/.test(host)) {
-    const y = await send({ type: 'yt:getState' });
-    const lang = y && y.lang ? y.lang : '?';
-    // dbg 是渲染侧给出的原因：只在真有异常时显示，字幕间隙（gap）属于正常现象
-    const bad = !!(y && y.hasCues && !y.same && !y.shown && /^(no-|init|same-track)/.test(y.dbg || ''));
-    $('ytStatus').textContent = !y ? '字幕脚本未就绪：刷新页面后重试'
-      : !y.enabled ? '双语字幕已关闭'
-      : y.same ? `字幕轨是 ${lang}（与目标语言相同），无法生成双语`
-      : !y.hasCues ? '尚未抓到字幕轨（视频需有字幕）'
-      : `字幕轨 ${lang} · 已译 ${y.done}/${y.cues}`
-        + (bad ? ` · 未显示（${y.dbg}）` : y.shown ? ' · 显示中' : '')
-        + (!y.done && y.why ? ` · 翻译失败：${y.why}` : '');
+    const paintYt = y => {
+      const lang = y && y.lang && y.lang !== 'live' ? y.lang : '?';
+      // dbg 是渲染侧给出的原因：只在真有异常时显示，字幕间隙（gap）属于正常现象
+      const bad = !!(y && y.hasCues && !y.same && !y.shown && /^(no-|init|same-track)/.test(y.dbg || ''));
+      $('ytStatus').textContent = !y ? '字幕脚本未就绪：刷新页面后重试'
+        : y.ver !== MY_VER ? '字幕脚本版本过旧：刷新页面（Ctrl+R）后重试'
+        : !y.enabled ? '双语字幕已关闭'
+        : y.same ? `字幕轨是 ${lang}（与目标语言相同），无法生成双语`
+        : !y.hasCues ? (y.rateWait > 0 ? `字幕请求被限流，${y.rateWait} 秒后自动重试`
+          : y.idleMs != null && y.idleMs < 8000 ? '正在获取字幕轨…' : '尚未抓到字幕轨（视频需有字幕，或刷新页面重试）')
+        : y.harvest ? `正在逐句识别原生字幕 · 已译 ${y.done}/${y.cues}`
+          + (y.why ? ` · 翻译失败：${y.why}` : y.shown ? ' · 显示中' : '')
+        : `字幕轨 ${lang} · 已译 ${y.done}/${y.cues}`
+          + (bad ? ` · 未显示（${y.dbg}）` : y.shown ? ' · 显示中' : '')
+          + (!y.done && y.why ? ` · 翻译失败：${y.why}` : '');
+    };
+    // 状态会一直变（获取字幕轨 → 翻译进度 → 显示中），弹窗开着期间定时刷新，
+    // 别让"正在获取"那一瞬间的静态快照一直挂着误导成"尚未抓到"
+    let ytTick = 0;
+    const poll = async () => {
+      const y = await send({ type: 'yt:getState' });
+      paintYt(y);
+    };
+    await poll();
+    const timer = setInterval(() => {
+      if (++ytTick > 900) { clearInterval(timer); return; }   // 弹窗通常很快就关了，兜底防止长期定时
+      poll();
+    }, 1000);
+    window.addEventListener('pagehide', () => clearInterval(timer));
   }
 })();

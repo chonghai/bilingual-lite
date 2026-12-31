@@ -16,7 +16,7 @@
 .html5-video-player.ad-showing #bt-sub { display: none !important; }
 #bt-sub .bt-line {
   background: none; padding: 0; border-radius: 0; max-width: 100%;
-  line-height: 1.36; white-space: pre-wrap;
+  line-height: 1.36; white-space: nowrap;   /* 切片已按底板宽度切好，一行一条不折行 */
   font-family: "YouTube Noto", Roboto, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 #bt-sub .bt-line:empty { display: none; }
@@ -25,23 +25,24 @@
 /* 双语层真正显示时才隐藏 YouTube 原生字幕（间隙/未就绪时仍显示原生） */
 html.bt-yt-live .ytp-caption-window-container { visibility: hidden !important; }
 
-/* 播放器按钮：盒子尺寸与 YouTube 自带按钮一致（具体像素由 JS 实测后覆盖） */
+/* 播放器按钮：盒子尺寸与 YouTube 自带按钮一致（具体像素由 JS 实测后覆盖）；
+   图标用扩展工具栏图标（粉色圆角底 + 白色双卡片，与 icons/icon.svg 同款同色） */
 .ytp-right-controls button.bt-yt-btn {
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto; width: 48px; height: 100%;
   padding: 0; margin: 0; border: 0; border-radius: 0;
-  background: transparent; color: #fff; opacity: 0.9;
+  background: transparent; color: #fff; opacity: 1;
   cursor: pointer; line-height: 0; vertical-align: top;
   -webkit-appearance: none; appearance: none;
 }
 .ytp-right-controls button.bt-yt-btn:hover { opacity: 1; }
-.ytp-right-controls button.bt-yt-btn svg { width: 36px; height: 36px; display: block; flex: none; }
+/* 图标尺寸为原生按钮图标的一半（JS 实测后再按 0.5 倍覆盖）；按钮盒子保持原生大小，命中区域不变 */
+.ytp-right-controls button.bt-yt-btn svg { width: 18px; height: 18px; display: block; flex: none; }
 
-/* 关闭：白色描边；打开：填充白色 + 深色字幕线（与 YouTube 自带 CC 图标的开/关状态一致） */
-.bt-yt-btn .bt-frame { fill: none; stroke: #fff; stroke-width: 2; }
-.bt-yt-btn .bt-lines { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
-.bt-yt-btn.on .bt-frame { fill: #fff; stroke: #fff; }
-.bt-yt-btn.on .bt-lines { stroke: #0f0f0f; }
+/* 关闭：同款图标半透明压暗；开启：全彩并加一点白色高光，与原生 CC 的开/关状态区分 */
+.bt-yt-btn svg { opacity: 0.55; transition: opacity .15s, filter .15s; }
+.bt-yt-btn:hover svg { opacity: 0.85; }
+.bt-yt-btn.on svg { opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55)); }
 
 #bt-yt-toast {
   /* 同样不用 left:50% + translateX(-50%)：父级带 transform 时坐标会差一半 */

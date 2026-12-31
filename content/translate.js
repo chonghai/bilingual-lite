@@ -1,7 +1,17 @@
 // 网页双语翻译：段落识别 + 视口懒加载
 (() => {
-  if (window.top !== window || window.__btTranslate) return;
-  window.__btTranslate = true;
+  if (window.top !== window) return;
+  const alive = () => { try { return !!(browser.runtime && browser.runtime.id); } catch (_) { return false; } };
+
+  // 同页面重复注入（补注入等）：同步销毁旧实例再立刻接管——不使用异步 ping，
+  // 否则新实例要等 ping 回来才注册消息监听，弹窗/后台马上查状态会拿不到响应。
+  const prev = window.__btTranslate;
+  if (prev && typeof prev.kill === 'function') { try { prev.kill(); } catch (_) {} }
+
+  function start() {
+  let disposed = false;
+  const VER = (() => { try { return browser.runtime.getManifest().version; } catch (_) { return ''; } })();
+  const inheritedActive = !!window.__btActive;   // 接管前旧实例是否正在翻译
 
   const SKIP_TAGS = new Set(['script', 'style', 'noscript', 'textarea', 'input', 'select', 'option', 'svg', 'math',
     'iframe', 'canvas', 'video', 'audio', 'pre', 'button', 'head', 'template', 'object', 'embed', 'kbd', 'samp', 'rt', 'rp']);
@@ -262,7 +272,9 @@
   // 显示模式：dual=双语对照（原文 + 译文），translation=仅译文（只留译文），
   // original=仅原文（译文留在 DOM 里只是不显示，切回双语/仅译文立刻生效，不用重译）
   function applyClasses() {
-    const cl = document.documentElement.classList;
+    const root = document.documentElement;
+    if (!root) return;                      // document_start 阶段可能还没 html
+    const cl = root.classList;
     const mode = (active && settings && settings.displayMode) || 'dual';
     const only = mode === 'translation';
     const origOnly = mode === 'original';
@@ -288,6 +300,7 @@
       return false;
     }
     active = true;
+    window.__btActive = true;
     generation++;
     noteShown = false; failShown = false;
     io = new IntersectionObserver(entries => {
@@ -299,6 +312,7 @@
       }
     }, { rootMargin: '400px 0px' });
     mo = new MutationObserver(muts => {
+      if (!alive()) { try { mo.disconnect(); io.disconnect(); } catch (_) {} return; }   // 扩展重载后旧实例自停
       for (const m of muts) {
         if (m.type === 'characterData') {
           // 原地改文字（计数器、直播比分等）也要重译
@@ -326,6 +340,7 @@
   function disable() {
     if (!active) return;
     active = false;
+    window.__btActive = false;
     generation++;
     if (io) io.disconnect();
     if (mo) mo.disconnect();
@@ -358,17 +373,19 @@
     toastHost.style.cssText = 'all:initial;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);' +
       'z-index:2147483647;pointer-events:none;';
     const root = toastHost.attachShadow({ mode: 'closed' });
-    root.innerHTML = `
-      <style>
-        .toast{max-width:min(78vw,420px);padding:8px 14px;border-radius:8px;background:rgba(30,30,30,.92);color:#fff;
-          font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-          box-shadow:0 2px 10px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);
-          transition:opacity .2s,transform .2s;white-space:normal;word-break:break-word}
-        .toast.show{opacity:1;transform:none}
-        .toast.err{background:#c0392b}
-      </style>
-      <div class="toast"></div>`;
-    toastEl = root.querySelector('.toast');
+    // 样式与提示节点都用 DOM API 创建（不用 innerHTML，避免扩展审查的 UNSAFE_VAR_ASSIGNMENT 警告）
+    const style = document.createElement('style');
+    style.textContent = '.toast{max-width:min(78vw,420px);padding:8px 14px;border-radius:8px;background:rgba(30,30,30,.92);color:#fff;' +
+      'font:13px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;' +
+      'box-shadow:0 2px 10px rgba(0,0,0,.2);opacity:0;transform:translateY(6px);' +
+      'transition:opacity .2s,transform .2s;white-space:normal;word-break:break-word}' +
+      '.toast.show{opacity:1;transform:none}' +
+      '.toast.err{background:#c0392b}';
+    const box = document.createElement('div');
+    box.className = 'toast';
+    root.appendChild(style);
+    root.appendChild(box);
+    toastEl = box;
     (document.body || document.documentElement).appendChild(toastHost);
     return toastEl;
   }
@@ -393,15 +410,16 @@
   }
 
   // ---------------- 消息与设置同步 ----------------
-  browser.runtime.onMessage.addListener(msg => {
-    if (!msg) return;
-    if (msg.type === 'toggle') { toggle(); return Promise.resolve({ active }); }
-    if (msg.type === 'setActive') { msg.value ? enable() : disable(); return Promise.resolve({ active }); }
-    if (msg.type === 'getState') return Promise.resolve({ active, host: location.hostname });
-  });
+  function onRuntimeMsg(msg) {
+    if (disposed || !msg) return;
+    if (msg.type === 'toggle') { toggle(); return Promise.resolve({ ver: VER, active }); }
+    if (msg.type === 'setActive') { msg.value ? enable() : disable(); return Promise.resolve({ ver: VER, active }); }
+    if (msg.type === 'getState') return Promise.resolve({ ver: VER, active, host: location.hostname });
+  }
+  browser.runtime.onMessage.addListener(onRuntimeMsg);
 
-  browser.storage.onChanged.addListener(async (ch, area) => {
-    if (area !== 'local' || !ch.settings) return;
+  async function onStorageChanged(ch, area) {
+    if (disposed || area !== 'local' || !ch.settings) return;
     const old = settings || {};          // 初始化未完成时可能还是 null
     settings = await BT.get();
     applyClasses();
@@ -418,12 +436,32 @@
     if (after === before) return;
     if (after === 'auto' && !active) enable();
     else if (after === 'never' && active) disable();
-  });
+  }
+  browser.storage.onChanged.addListener(onStorageChanged);
 
   (async () => {
-    settings = await BT.get();
+    try {
+      settings = await BT.get();
+    } catch (_) {
+      settings = JSON.parse(JSON.stringify(BT.DEFAULTS));   // 读设置失败时别让初始化中断
+    }
+    if (disposed) return;
     ready = true;
-    if (BT.siteRule(settings, location.hostname) === 'auto') enable();
+    // 被接管前正在翻译：继续翻译；否则按站点规则决定是否自动翻译
+    if (inheritedActive || BT.siteRule(settings, location.hostname) === 'auto') enable();
     pendingCalls.splice(0).forEach(fn => fn());
   })();
+  // 供下一次注入同步销毁本实例
+  function kill() {
+    disposed = true;
+    try { if (io) io.disconnect(); } catch (_) {}
+    try { if (mo) mo.disconnect(); } catch (_) {}
+    clearTimeout(flushTimer); clearTimeout(dirtyTimer);
+    try { browser.runtime.onMessage.removeListener(onRuntimeMsg); } catch (_) {}
+    try { browser.storage.onChanged.removeListener(onStorageChanged); } catch (_) {}
+    try { if (toastHost) toastHost.remove(); } catch (_) {}
+  }
+  window.__btTranslate = { kill, alive, ver: VER };
+  }
+  start();
 })();
